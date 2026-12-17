@@ -1,0 +1,130 @@
+const $ = (s) => document.querySelector(s);
+const phone = matchMedia('(max-width: 860px)');
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const glide = () => (calm.matches ? 'auto' : 'smooth');
+
+// 愛心和勾選只存在自己的瀏覽器
+const load = (key) => { try { return new Set(JSON.parse(localStorage.getItem(key)) || []); } catch { return new Set(); } };
+const save = (key, set) => { try { localStorage.setItem(key, JSON.stringify([...set])); } catch { /* 私密模式不能儲存 */ } };
+const hearts = load('nz-hearts');
+const done = load('nz-todo');
+for (const id of hearts) if (!WISHES.some((w) => w.id === id)) hearts.delete(id);
+
+/* 夢想 */
+function drawHearts(fresh) {
+  $('#meadow').innerHTML = meadow(hearts.size, fresh, phone.matches);
+  $('#count').textContent = hearts.size ? `加了 ${hearts.size} 顆心，草地上有 ${hearts.size + 1} 隻羊。` : '喜歡就點愛心，草地上會多一隻羊。';
+}
+$('#wishes').innerHTML = WISHES.map((w) => `<li>
+  <button class="heart" type="button" data-id="${w.id}" aria-pressed="${hearts.has(w.id)}" aria-label="想做：${w.name}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27S4 20 4 11.5A6.5 6.5 0 0 1 16 8a6.5 6.5 0 0 1 12 3.5C28 20 16 27 16 27z"/></svg></button>
+  <div><h3>${w.name}</h3><p>${w.cost}</p></div><a href="#day-${w.day}" aria-label="第 ${w.day} 天：${w.name}">第 ${w.day} 天</a></li>`).join('');
+$('#wishes').addEventListener('click', (e) => {
+  const b = e.target.closest('.heart');
+  if (!b) return;
+  const on = !hearts.has(b.dataset.id);
+  hearts[on ? 'add' : 'delete'](b.dataset.id);
+  b.setAttribute('aria-pressed', on);
+  save('nz-hearts', hearts);
+  drawHearts(on);
+});
+drawHearts(false);
+
+/* 行程 */
+const pager = $('#pager');
+$('#chips').innerHTML = DAYS.map((d, i) => `<button type="button" data-day="${i + 1}" aria-label="第 ${i + 1} 天">${i + 1}</button>`).join('');
+pager.innerHTML = DAYS.map((d, i) => `<article class="day" id="day-${i + 1}" aria-labelledby="t-${i + 1}">
+  <div class="art">${dayArt(d)}</div>
+  <div class="text"><p class="nth">第 ${i + 1} 天</p><h3 id="t-${i + 1}">${d.title}</h3>
+  <ul class="plan">${d.plan.map((p) => `<li>${p}</li>`).join('')}</ul>
+  <p class="tip">${d.tip}</p>
+  <dl class="facts"><div><dt>過夜</dt><dd>${d.stay}</dd></div><div><dt>開車</dt><dd>${d.drive || '不用開'}</dd></div></dl></div></article>`).join('');
+let current = 0;
+function markDay(n) {
+  if (n === current) return;
+  current = n;
+  for (const b of $('#chips').children) {
+    const on = +b.dataset.day === n;
+    on ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current');
+    if (on) $('#chips').scrollTo({ left: b.offsetLeft - $('#chips').clientWidth / 2 + b.offsetWidth / 2, behavior: glide() });
+  }
+}
+function goDay(n, behavior = glide()) {
+  if (phone.matches) pager.scrollTo({ left: (n - 1) * pager.clientWidth, behavior });
+  else $(`#day-${n}`).scrollIntoView({ behavior });
+  if (!phone.matches || behavior === 'auto') markDay(n);
+}
+$('#chips').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) goDay(+b.dataset.day); });
+pager.addEventListener('scroll', () => { if (phone.matches && pager.clientWidth) markDay(Math.round(pager.scrollLeft / pager.clientWidth) + 1); }, { passive: true });
+markDay(1);
+
+/* 地圖 */
+const at = (s) => [(s.lon - 166) * 45.3, (-34 - s.lat) * 60];
+const VIEWS = { south: { box: '0 494 380 270', k: 1 }, all: { box: '-60 -10 700 840', k: 2 } };
+const line = (names) => names.map((n, i) => (i ? 'L' : 'M') + at(STOPS.find((s) => s.name === n)).join(' ')).join('');
+let picked = 0;
+let zoom = 'south';
+function drawMap() {
+  const { box, k } = VIEWS[zoom];
+  const [qx, qy] = at(STOPS[6]);
+  const [ax, ay] = at(STOPS[8]);
+  $('#nz').setAttribute('viewBox', box);
+  $('#nz').innerHTML = `<path d="${NZ_PATH}" class="land" stroke-width="${3 * k}"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="${3.5 * k}">
+  <path d="M${qx} ${qy}Q${qx + 60} ${ay + 120} ${ax} ${ay}" stroke="#7a68c4" stroke-dasharray="${9 * k} ${7 * k}"/>
+  <path d="${line(['皇后鎮', '米爾福德峽灣'])}" stroke="#2f8a9c" stroke-dasharray="0.1 ${6.5 * k}"/>
+  <path d="${line(STOPS.slice(0, 7).map((s) => s.name))}" stroke="#ef6f8f"/></g>
+  ${STOPS.map((s, i) => `<g class="pin" role="button" tabindex="0" data-i="${i}" aria-label="${s.name}" aria-pressed="${i === picked}" transform="translate(${at(s)}) scale(${k})"><circle class="hit" r="15"/><circle class="dot" r="7.5"/>${zoom === 'all' && ![0, 6, 8].includes(i) ? '' : `<text x="${s.dx}" y="${s.dy}" text-anchor="${s.a}">${s.name}</text>`}</g>`).join('')}`;
+  document.querySelectorAll('[data-zoom]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.zoom === zoom));
+  const s = STOPS[picked];
+  $('#stop').innerHTML = `<h3>${s.name}</h3><p>${s.text}</p><p class="links">${s.days.map((d) => `<a href="#day-${d}">第 ${d} 天</a>`).join('')}</p>
+  <div class="step"><button type="button" data-step="-1" ${picked ? '' : 'disabled'}>上一站</button><button type="button" data-step="1" ${picked < STOPS.length - 1 ? '' : 'disabled'}>下一站</button></div>`;
+}
+function pick(i) {
+  picked = i;
+  if (STOPS[i].name === '奧克蘭') zoom = 'all';
+  drawMap();
+}
+$('#nz').addEventListener('click', (e) => { const p = e.target.closest('.pin'); if (p) pick(+p.dataset.i); });
+$('#nz').addEventListener('keydown', (e) => {
+  const p = e.target.closest('.pin');
+  if (!p || (e.key !== 'Enter' && e.key !== ' ')) return;
+  e.preventDefault();
+  pick(+p.dataset.i);
+  $(`.pin[data-i="${picked}"]`).focus();
+});
+$('#stop').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-step]');
+  if (!b) return;
+  const { step } = b.dataset;
+  if (picked === STOPS.length - 1) zoom = 'south';
+  pick(picked + +step);
+  ($(`[data-step="${step}"]:not(:disabled)`) || $('[data-step]:not(:disabled)')).focus();
+});
+$('.seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { zoom = b.dataset.zoom; drawMap(); } });
+drawMap();
+
+/* 準備 */
+$('#todo').innerHTML = TODO.map(([id, name, note]) => `<li><label><input type="checkbox" value="${id}" ${done.has(id) ? 'checked' : ''}><span><b>${name}</b>${note ? `<small>${note}</small>` : ''}</span></label></li>`).join('');
+$('#todo').addEventListener('change', (e) => { done[e.target.checked ? 'add' : 'delete'](e.target.value); save('nz-todo', done); });
+$('#costs').innerHTML = COSTS.map(([name, price, note]) => `<div><dt>${name}${note ? `<small>${note}</small>` : ''}</dt><dd>${price}</dd></div>`).join('');
+
+/* 分頁：手機一次顯示一頁，電腦是一整頁往下捲 */
+const tabs = [...document.querySelectorAll('.tabs a')];
+const views = [...document.querySelectorAll('.view')];
+const mark = (id) => tabs.forEach((a) => (a.hash === `#${id}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+function route(first) {
+  const day = +(location.hash.match(/^#day-(\d+)$/)?.[1] || 0);
+  const id = DAYS[day - 1] ? 'days' : views.find((v) => `#${v.id}` === location.hash)?.id || 'home';
+  views.forEach((v) => v.classList.toggle('active', v.id === id));
+  mark(id);
+  if (DAYS[day - 1]) goDay(day, first === true || phone.matches ? 'auto' : glide());
+  else if (phone.matches && id === 'days') goDay(current, 'auto');
+}
+addEventListener('hashchange', route);
+phone.addEventListener('change', () => { drawHearts(false); route(true); });
+addEventListener('resize', () => { if (phone.matches && $('#days').classList.contains('active')) goDay(current, 'auto'); });
+const spy = new IntersectionObserver((es) => { if (!phone.matches) es.forEach((e) => e.isIntersecting && mark(e.target.id)); }, { rootMargin: '-45% 0px -54% 0px' });
+views.forEach((v) => spy.observe(v));
+route(true);
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
