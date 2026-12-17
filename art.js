@@ -34,6 +34,9 @@ const dayArt = (d) => `<svg viewBox="0 0 360 200" preserveAspectRatio="xMidYMax 
 <path d="M0 166q80-16 180-4t180-8v46H0z" fill="#b4e2bd"/><path d="M0 184q110-14 210-4t150-4v24H0z" fill="#98d3a8"/>
 ${sheep(300, 158, .95, { flip: true, awake: true })}</svg>`;
 
+// 照片下緣的草地和羊
+const photoGrass = `<svg viewBox="0 0 360 64" aria-hidden="true"><path d="M0 48q80-16 180-4t180-8v28H0z" fill="#b4e2bd"/><path d="M0 56q110-12 210-3t150-4v15H0z" fill="#98d3a8"/>${sheep(312, 30, .8, { flip: true, awake: true })}</svg>`;
+
 // 草地上的羊：第一隻一直都在，其他每顆心一隻
 const SPOTS = [[560, 440, 1.5], [390, 468, 1.1], [735, 455, 1.15], [290, 432, .85], [850, 424, .9], [655, 490, 1], [470, 408, .75], [930, 468, 1.05], [200, 476, .95]];
 // 手機只看得到畫面中間，羊要站近一點

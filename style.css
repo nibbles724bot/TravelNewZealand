@@ -28,11 +28,15 @@ small,.small{font-size:.9rem;color:var(--soft);line-height:1.6}
 @keyframes hop{0%{transform:translateY(-90px) rotate(-12deg)}60%{transform:translateY(0)}78%{transform:translateY(-14px)}100%{transform:none}}
 
 .view>.wrap:not(.bar,.pager){padding-block:72px 24px}
-.wishes{display:grid;grid-template-columns:1fr 1fr;column-gap:56px;margin-top:16px}
-.wishes li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:2px dotted var(--line)}
-.wishes li>div{flex:1;min-width:0}
-.wishes p{font-size:.95rem;color:var(--soft);line-height:1.5}
-.heart{flex:none;width:52px;height:52px;border:0;padding:10px;background:none;border-radius:50%}
+.shot{display:block;width:100%;padding:0;border:0;background:var(--line);border-radius:22px;overflow:hidden}
+.shot img{display:block;width:100%;height:100%;object-fit:cover}
+.wishes{display:grid;grid-template-columns:repeat(4,1fr);gap:32px 24px;margin-top:20px}
+.wishes li{position:relative;display:flex;flex-direction:column;align-items:flex-start}
+.wishes .shot{aspect-ratio:1;margin-bottom:12px}
+.wishes h3{font-size:1.1rem}
+.wishes p{font-size:.92rem;color:var(--soft);line-height:1.5;margin-bottom:8px}
+.wishes a{margin-top:auto}
+.heart{flex:none;position:absolute;top:8px;right:8px;width:48px;height:48px;border:0;padding:10px;background:#fff;border-radius:50%}
 .heart svg{display:block;fill:#fff;stroke:#e58aa8;stroke-width:2.5;stroke-linejoin:round;transition:transform .2s}
 .heart[aria-pressed=true] svg{fill:#ef6f8f;stroke:#ef6f8f;transform:scale(1.12)}
 .wishes a,.links a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:99px;background:#eee9fd;text-decoration:none;font-weight:500;font-size:.95rem}
@@ -41,6 +45,13 @@ small,.small{font-size:.9rem;color:var(--soft);line-height:1.6}
 .chips{display:none}
 .day{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px;align-items:center;padding:28px 0}
 .art{border-radius:36px;overflow:hidden}
+.photo{position:relative}
+.photo .shot{border-radius:0;aspect-ratio:4/3}
+.photo>svg{position:absolute;inset:auto 0 -1px;pointer-events:none}
+.photo .shot:focus-visible{outline-offset:-6px;border-radius:36px}
+.shots{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-top:-24px}
+.shots .shot{aspect-ratio:4/3}
+.shots span{display:block;margin-top:6px;font-size:.9rem;line-height:1.5;color:var(--soft)}
 .art svg{display:block;width:100%}
 .nth{color:var(--rose);font-weight:700}
 .day h3{font-size:1.6rem;font-weight:900}
@@ -72,6 +83,7 @@ small,.small{font-size:.9rem;color:var(--soft);line-height:1.6}
 .legend i{width:24px;border-top:4px solid #ef6f8f}
 .legend .l-bus{border-top:4px dotted #2f8a9c}.legend .l-fly{border-top:4px dashed #7a68c4}
 .stop h3{font-size:1.6rem;font-weight:900}
+.stop-photo .shot{aspect-ratio:4/3;margin-bottom:16px}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .step{display:flex;gap:10px;margin-top:20px}
 .step button{flex:1;min-height:48px;border:0;border-radius:99px;background:var(--moon);font-weight:700}
@@ -87,6 +99,21 @@ small,.small{font-size:.9rem;color:var(--soft);line-height:1.6}
 .todo input:checked::after{content:"";width:12px;height:6px;border:solid #fff;border-width:0 0 3px 3px;transform:translateY(-2px) rotate(-45deg)}
 .costs div{display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:60px;padding:8px 0;border-bottom:2px dotted var(--line)}
 .costs dd{font-weight:700;white-space:nowrap}
+
+details{padding-bottom:56px}
+summary{cursor:pointer;min-height:44px;display:list-item;line-height:44px}
+#credits li{padding:3px 0;overflow-wrap:anywhere}
+
+#viewer{border:0;padding:20px;width:min(920px,94vw);max-height:94dvh;border-radius:32px;background:#fff;color:var(--ink)}
+#viewer::backdrop{background:#2e2250d9}
+#viewer figure{margin:0}
+#viewer img{display:block;width:100%;height:auto;max-height:66dvh;object-fit:contain;border-radius:20px;background:var(--milk)}
+#viewer figcaption{padding-top:12px}
+#viewer b{display:block;font-size:1.2rem;line-height:1.4}
+#viewer .step{margin-top:14px}
+#viewer .step[hidden]{display:none}
+.close{position:absolute;z-index:1;top:28px;right:28px;width:44px;height:44px;border:0;border-radius:50%;background:#fff;padding:10px}
+.close svg{display:block;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}
 
 /* 手機：App 版面 */
 @media(max-width:860px){
@@ -108,9 +135,7 @@ small,.small{font-size:.9rem;color:var(--soft);line-height:1.6}
   .hero-text{padding-top:22px}
   .hero-text p{font-size:1rem;line-height:1.6;margin-top:8px}
   #home>.wrap:not(.bar){position:relative;margin-top:-30px;padding-top:26px;background:var(--milk);border-radius:30px 30px 0 0}
-  .wishes{grid-template-columns:1fr}
-  .wishes li{gap:8px}
-  .heart{margin-left:-8px}
+  .wishes{grid-template-columns:1fr 1fr;gap:26px 14px}
 
   #days.active{display:flex;flex-direction:column;overflow:hidden}
   .bar{flex:none;width:100%;padding:calc(env(safe-area-inset-top) + 16px) 0 10px}
@@ -123,13 +148,19 @@ small,.small{font-size:.9rem;color:var(--soft);line-height:1.6}
   .day{flex:0 0 100%;display:block;height:100%;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;padding:4px 20px 24px}
   .art{border-radius:28px}
   .text{padding-top:16px}
+  .shots{grid-template-columns:1fr 1fr;gap:16px 12px;margin-top:20px}
+  .shots li:last-child:nth-child(odd){grid-column:1/-1}
+  .shots li:last-child:nth-child(odd) .shot{aspect-ratio:16/9}
   .day h3{font-size:1.5rem}
 
   #map.active>.wrap{min-height:100%;display:flex;flex-direction:column}
   .map-grid{display:flex;flex-direction:column;align-items:stretch;flex:1;gap:16px;margin:14px 0 8px}
   .sea{flex:1;min-height:270px;border-radius:28px;display:flex}
   #nz{height:auto;min-height:0;position:absolute;inset:0;height:100%}
-  .stop{min-height:214px;display:flex;flex-direction:column}
+  .stop{min-height:214px;display:flex;flex-direction:column;position:relative}
+  .stop h3,.stop>p:not(.links){padding-right:120px}
+  .stop-photo{position:absolute;top:0;right:0;width:104px}
+  .stop-photo .shot{aspect-ratio:1;margin:0}
   .stop h3{font-size:1.4rem}
   .links{margin-top:8px}
   .step{margin-top:auto;padding-top:12px}

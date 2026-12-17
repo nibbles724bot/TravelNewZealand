@@ -17,7 +17,7 @@
 ## 功能
 
 - 夢想：喜歡的事點愛心，草地上就多一隻羊
-- 行程：手機左右滑動看每一天
+- 行程：手機左右滑動看每一天，點照片可以放大
 - 地圖：點地名看介紹
 - 準備：證件清單和參考價
 
@@ -35,4 +35,4 @@ python3 -m http.server 8000
 
 ## 資料
 
-價格為 2026 年 12 月的參考價，出發前請重查。海岸線取自 Natural Earth（公共領域），字型為 Chiron GoRound TC（SIL OFL），插圖為原創 SVG。
+價格為 2026 年 12 月的參考價，出發前請重查。海岸線取自 Natural Earth（公共領域），字型為 Chiron GoRound TC（SIL OFL），插圖為原創 SVG。照片來自 Wikimedia Commons，作者與授權列在 `photos.js` 和網頁「準備」頁最下方，沿用各自的授權。

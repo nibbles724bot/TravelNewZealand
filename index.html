@@ -61,9 +61,16 @@
       <div><h2>大概要多少錢</h2><p class="lead">2026 年 12 月的參考價，出發前再查一次。</p><dl class="costs" id="costs"></dl></div>
     </div>
     <p class="wrap small">行程改編自別人的旅行計畫。入境規定以紐西蘭移民局公告為準。</p>
+    <details class="wrap small"><summary>照片作者與授權</summary><ul id="credits"></ul></details>
   </section>
 </main>
+<dialog id="viewer" aria-label="看照片">
+  <button type="button" class="close" data-close aria-label="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <figure><img id="v-img" alt=""><figcaption><b id="v-cap"></b><small id="v-by"></small></figcaption></figure>
+  <div class="step"><button type="button" data-turn="-1">上一張</button><button type="button" data-turn="1">下一張</button></div>
+</dialog>
 <script src="data.js"></script>
+<script src="photos.js"></script>
 <script src="map-data.js"></script>
 <script src="art.js"></script>
 <script src="app.js"></script>

@@ -15,9 +15,11 @@ function drawHearts(fresh) {
   $('#meadow').innerHTML = meadow(hearts.size, fresh, phone.matches);
   $('#count').textContent = hearts.size ? `加了 ${hearts.size} 顆心，草地上有 ${hearts.size + 1} 隻羊。` : '喜歡就點愛心，草地上會多一隻羊。';
 }
-$('#wishes').innerHTML = WISHES.map((w) => `<li>
+const thumb = (id) => `<img src="photos/${id}-s.webp" alt="" loading="lazy" decoding="async">`;
+const shot = (id, inner = thumb(id)) => `<button type="button" class="shot" data-photo="${id}" aria-label="放大照片：${PHOTOS[id].cap}">${inner}</button>`;
+$('#wishes').innerHTML = WISHES.map((w) => `<li>${shot(w.photo)}
   <button class="heart" type="button" data-id="${w.id}" aria-pressed="${hearts.has(w.id)}" aria-label="想做：${w.name}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27S4 20 4 11.5A6.5 6.5 0 0 1 16 8a6.5 6.5 0 0 1 12 3.5C28 20 16 27 16 27z"/></svg></button>
-  <div><h3>${w.name}</h3><p>${w.cost}</p></div><a href="#day-${w.day}" aria-label="第 ${w.day} 天：${w.name}">第 ${w.day} 天</a></li>`).join('');
+  <h3>${w.name}</h3><p>${w.cost}</p><a href="#day-${w.day}" aria-label="第 ${w.day} 天：${w.name}">第 ${w.day} 天</a></li>`).join('');
 $('#wishes').addEventListener('click', (e) => {
   const b = e.target.closest('.heart');
   if (!b) return;
@@ -33,11 +35,12 @@ drawHearts(false);
 const pager = $('#pager');
 $('#chips').innerHTML = DAYS.map((d, i) => `<button type="button" data-day="${i + 1}" aria-label="第 ${i + 1} 天">${i + 1}</button>`).join('');
 pager.innerHTML = DAYS.map((d, i) => `<article class="day" id="day-${i + 1}" aria-labelledby="t-${i + 1}">
-  <div class="art">${dayArt(d)}</div>
+  ${d.photos ? `<div class="art photo">${shot(d.photos[0], `<img src="photos/${d.photos[0]}.webp" alt="" ${i > 1 ? 'loading="lazy"' : ''} decoding="async">`)}${photoGrass}</div>` : `<div class="art">${dayArt(d)}</div>`}
   <div class="text"><p class="nth">第 ${i + 1} 天</p><h3 id="t-${i + 1}">${d.title}</h3>
   <ul class="plan">${d.plan.map((p) => `<li>${p}</li>`).join('')}</ul>
   <p class="tip">${d.tip}</p>
-  <dl class="facts"><div><dt>過夜</dt><dd>${d.stay}</dd></div><div><dt>開車</dt><dd>${d.drive || '不用開'}</dd></div></dl></div></article>`).join('');
+  <dl class="facts"><div><dt>過夜</dt><dd>${d.stay}</dd></div><div><dt>開車</dt><dd>${d.drive || '不用開'}</dd></div></dl></div>
+  ${d.photos?.length > 1 ? `<ul class="shots">${d.photos.slice(1).map((id) => `<li>${shot(id)}<span>${PHOTOS[id].cap}</span></li>`).join('')}</ul>` : ''}</article>`).join('');
 let current = 0;
 function markDay(n) {
   if (n === current) return;
@@ -76,7 +79,7 @@ function drawMap() {
   ${STOPS.map((s, i) => `<g class="pin" role="button" tabindex="0" data-i="${i}" aria-label="${s.name}" aria-pressed="${i === picked}" transform="translate(${at(s)}) scale(${k})"><circle class="hit" r="15"/><circle class="dot" r="7.5"/>${zoom === 'all' && ![0, 6, 8].includes(i) ? '' : `<text x="${s.dx}" y="${s.dy}" text-anchor="${s.a}">${s.name}</text>`}</g>`).join('')}`;
   document.querySelectorAll('[data-zoom]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.zoom === zoom));
   const s = STOPS[picked];
-  $('#stop').innerHTML = `<h3>${s.name}</h3><p>${s.text}</p><p class="links">${s.days.map((d) => `<a href="#day-${d}">第 ${d} 天</a>`).join('')}</p>
+  $('#stop').innerHTML = `<div class="stop-photo">${shot(s.photo)}</div><h3>${s.name}</h3><p>${s.text}</p><p class="links">${s.days.map((d) => `<a href="#day-${d}">第 ${d} 天</a>`).join('')}</p>
   <div class="step"><button type="button" data-step="-1" ${picked ? '' : 'disabled'}>上一站</button><button type="button" data-step="1" ${picked < STOPS.length - 1 ? '' : 'disabled'}>下一站</button></div>`;
 }
 function pick(i) {
@@ -107,6 +110,41 @@ drawMap();
 $('#todo').innerHTML = TODO.map(([id, name, note]) => `<li><label><input type="checkbox" value="${id}" ${done.has(id) ? 'checked' : ''}><span><b>${name}</b>${note ? `<small>${note}</small>` : ''}</span></label></li>`).join('');
 $('#todo').addEventListener('change', (e) => { done[e.target.checked ? 'add' : 'delete'](e.target.value); save('nz-todo', done); });
 $('#costs').innerHTML = COSTS.map(([name, price, note]) => `<div><dt>${name}${note ? `<small>${note}</small>` : ''}</dt><dd>${price}</dd></div>`).join('');
+
+$('#credits').innerHTML = Object.values(PHOTOS).map((p) => `<li><a href="${p.page}" target="_blank" rel="noopener">${p.cap}</a>，${p.by}，${p.licurl ? `<a href="${p.licurl}" target="_blank" rel="noopener">${p.lic}</a>` : p.lic}</li>`).join('') + '<li>照片都來自 Wikimedia Commons，已縮小並轉檔。</li>';
+
+/* 看大圖：同一天的照片可以接著翻 */
+const viewer = $('#viewer');
+let album = [];
+let shown = 0;
+function showPhoto(i) {
+  shown = (i + album.length) % album.length;
+  const p = PHOTOS[album[shown]];
+  Object.assign($('#v-img'), { src: `photos/${album[shown]}.webp`, width: p.w, height: p.h, alt: p.cap });
+  $('#v-cap').textContent = p.cap;
+  $('#v-by').textContent = `攝影：${p.by}，${p.lic}`;
+  viewer.querySelector('.step').hidden = album.length < 2;
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-photo]');
+  if (!b) return;
+  const day = b.closest('.day');
+  album = day ? DAYS[day.id.slice(4) - 1].photos : b.closest('#wishes') ? WISHES.map((w) => w.photo) : STOPS.map((s) => s.photo);
+  showPhoto(album.indexOf(b.dataset.photo));
+  viewer.showModal();
+});
+viewer.addEventListener('click', (e) => {
+  const turn = e.target.closest('[data-turn]');
+  if (turn) showPhoto(shown + +turn.dataset.turn);
+  else if (e.target === viewer || e.target.closest('[data-close]')) viewer.close();
+});
+viewer.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') showPhoto(shown + (e.key === 'ArrowLeft' ? -1 : 1)); });
+let touchX = null;
+viewer.addEventListener('touchstart', (e) => { touchX = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+viewer.addEventListener('touchend', (e) => {
+  const dx = touchX === null ? 0 : e.changedTouches[0].clientX - touchX;
+  if (Math.abs(dx) > 50 && album.length > 1) showPhoto(shown + (dx < 0 ? 1 : -1));
+});
 
 /* 分頁：手機一次顯示一頁，電腦是一整頁往下捲 */
 const tabs = [...document.querySelectorAll('.tabs a')];
