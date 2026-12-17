@@ -25,6 +25,8 @@ small,.small{font-size:.9rem;color:var(--soft);line-height:1.6}
 .hero-text{position:relative;text-align:center;padding:36px 24px 0}
 .hero-text p{max-width:25em;margin:14px auto 0;font-weight:500}
 .hop .sheep{animation:hop .7s cubic-bezier(.3,.7,.4,1)}
+#pager{view-transition-name:pager}
+::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.22s}
 @keyframes hop{0%{transform:translateY(-90px) rotate(-12deg)}60%{transform:translateY(0)}78%{transform:translateY(-14px)}100%{transform:none}}
 
 .view>.wrap:not(.bar,.pager){padding-block:72px 24px}
@@ -166,6 +168,15 @@ summary{cursor:pointer;min-height:44px;display:list-item;line-height:44px}
   .step{margin-top:auto;padding-top:12px}
   .prep{grid-template-columns:1fr;gap:40px}
   #prep>.small.small{padding-top:0}
+}
+/* 平板直立和窄視窗：照片在左、文字在右 */
+@media(min-width:600px) and (max-width:860px){
+  .wishes{grid-template-columns:repeat(4,1fr)}
+  .day{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;align-content:start}
+  .text{padding-top:0}
+  .shots{grid-template-columns:repeat(3,1fr);margin-top:0}
+  .shots li:last-child:nth-child(odd){grid-column:auto}
+  .shots li:last-child:nth-child(odd) .shot{aspect-ratio:4/3}
 }
 /* 手機橫放 */
 @media(max-width:860px) and (max-height:500px){

@@ -45,19 +45,45 @@ let current = 0;
 function markDay(n) {
   if (n === current) return;
   current = n;
+  ready(n - 1);
+  ready(n + 1);
   for (const b of $('#chips').children) {
     const on = +b.dataset.day === n;
     on ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current');
     if (on) $('#chips').scrollTo({ left: b.offsetLeft - $('#chips').clientWidth / 2 + b.offsetWidth / 2, behavior: glide() });
   }
 }
-function goDay(n, behavior = glide()) {
-  if (phone.matches) pager.scrollTo({ left: (n - 1) * pager.clientWidth, behavior });
-  else $(`#day-${n}`).scrollIntoView({ behavior });
-  if (!phone.matches || behavior === 'auto') markDay(n);
+// 先把那天的照片準備好，切過去才不會閃；最多等 0.4 秒
+function ready(n) {
+  const img = DAYS[n - 1] && $(`#day-${n} .photo img`);
+  if (!img) return Promise.resolve();
+  img.loading = 'eager';
+  return Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 400))]);
 }
-$('#chips').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) goDay(+b.dataset.day); });
+let turn = 0;
+function jump(n) {
+  turn += 1;
+  $(`#day-${n}`).scrollTop = 0;
+  pager.scrollTo({ left: (n - 1) * pager.clientWidth, behavior: 'instant' });
+  markDay(n);
+}
+// 手機點天數：原地淡入，不滑過中間的每一天
+async function fadeTo(n) {
+  if (n === current) return;
+  const mine = ++turn;
+  await ready(n);
+  if (mine !== turn) return;
+  if (document.startViewTransition && !calm.matches) document.startViewTransition(() => jump(n));
+  else jump(n);
+}
+function goDay(n, behavior = glide()) {
+  if (phone.matches) return jump(n);
+  $(`#day-${n}`).scrollIntoView({ behavior });
+  markDay(n);
+}
+$('#chips').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) fadeTo(+b.dataset.day); });
 pager.addEventListener('scroll', () => { if (phone.matches && pager.clientWidth) markDay(Math.round(pager.scrollLeft / pager.clientWidth) + 1); }, { passive: true });
+
 markDay(1);
 
 /* 地圖 */
