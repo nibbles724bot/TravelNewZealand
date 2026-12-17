@@ -25,8 +25,6 @@ small,.small{font-size:.9rem;color:var(--soft);line-height:1.6}
 .hero-text{position:relative;text-align:center;padding:36px 24px 0}
 .hero-text p{max-width:25em;margin:14px auto 0;font-weight:500}
 .hop .sheep{animation:hop .7s cubic-bezier(.3,.7,.4,1)}
-#pager{view-transition-name:pager}
-::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.22s}
 @keyframes hop{0%{transform:translateY(-90px) rotate(-12deg)}60%{transform:translateY(0)}78%{transform:translateY(-14px)}100%{transform:none}}
 
 .view>.wrap:not(.bar,.pager){padding-block:72px 24px}
@@ -55,6 +53,7 @@ small,.small{font-size:.9rem;color:var(--soft);line-height:1.6}
 .shots .shot{aspect-ratio:4/3}
 .shots span{display:block;margin-top:6px;font-size:.9rem;line-height:1.5;color:var(--soft)}
 .art svg{display:block;width:100%}
+.art:not(.photo) svg{aspect-ratio:4/3}
 .nth{color:var(--rose);font-weight:700}
 .day h3{font-size:1.6rem;font-weight:900}
 .plan{margin:10px 0}

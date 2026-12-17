@@ -42,6 +42,13 @@ pager.innerHTML = DAYS.map((d, i) => `<article class="day" id="day-${i + 1}" ari
   <dl class="facts"><div><dt>過夜</dt><dd>${d.stay}</dd></div><div><dt>開車</dt><dd>${d.drive || '不用開'}</dd></div></dl></div>
   ${d.photos?.length > 1 ? `<ul class="shots">${d.photos.slice(1).map((id) => `<li>${shot(id)}<span>${PHOTOS[id].cap}</span></li>`).join('')}</ul>` : ''}</article>`).join('');
 let current = 0;
+// 天數列平常不動，只有選到邊緣時才移一點，讓前後一天也看得到
+function keepVisible(b) {
+  const bar = $('#chips');
+  const room = b.offsetWidth + 26;
+  if (b.offsetLeft - room < bar.scrollLeft) bar.scrollLeft = b.offsetLeft - room;
+  else if (b.offsetLeft + b.offsetWidth + room > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = b.offsetLeft + b.offsetWidth + room - bar.clientWidth;
+}
 function markDay(n) {
   if (n === current) return;
   current = n;
@@ -50,7 +57,7 @@ function markDay(n) {
   for (const b of $('#chips').children) {
     const on = +b.dataset.day === n;
     on ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current');
-    if (on) $('#chips').scrollTo({ left: b.offsetLeft - $('#chips').clientWidth / 2 + b.offsetWidth / 2, behavior: glide() });
+    if (on) keepVisible(b);
   }
 }
 // 先把那天的照片準備好，切過去才不會閃；最多等 0.4 秒
@@ -67,21 +74,20 @@ function jump(n) {
   pager.scrollTo({ left: (n - 1) * pager.clientWidth, behavior: 'instant' });
   markDay(n);
 }
-// 手機點天數：原地淡入，不滑過中間的每一天
-async function fadeTo(n) {
+// 手機點天數：照片好了就直接換，不做動畫
+async function switchTo(n) {
   if (n === current) return;
   const mine = ++turn;
   await ready(n);
   if (mine !== turn) return;
-  if (document.startViewTransition && !calm.matches) document.startViewTransition(() => jump(n));
-  else jump(n);
+  jump(n);
 }
 function goDay(n, behavior = glide()) {
   if (phone.matches) return jump(n);
   $(`#day-${n}`).scrollIntoView({ behavior });
   markDay(n);
 }
-$('#chips').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) fadeTo(+b.dataset.day); });
+$('#chips').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) switchTo(+b.dataset.day); });
 pager.addEventListener('scroll', () => { if (phone.matches && pager.clientWidth) markDay(Math.round(pager.scrollLeft / pager.clientWidth) + 1); }, { passive: true });
 
 markDay(1);
@@ -181,6 +187,7 @@ function route(first) {
   const id = DAYS[day - 1] ? 'days' : views.find((v) => `#${v.id}` === location.hash)?.id || 'home';
   views.forEach((v) => v.classList.toggle('active', v.id === id));
   mark(id);
+  if (id === 'days') DAYS.forEach((_, i) => ready(i + 1));
   if (DAYS[day - 1]) goDay(day, first === true || phone.matches ? 'auto' : glide());
   else if (phone.matches && id === 'days') goDay(current, 'auto');
 }
