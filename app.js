@@ -42,6 +42,14 @@ pager.innerHTML = DAYS.map((d, i) => `<article class="day" id="day-${i + 1}" ari
   <dl class="facts"><div><dt>過夜</dt><dd>${d.stay}</dd></div><div><dt>開車</dt><dd>${d.drive || '不用開'}</dd></div></dl></div>
   ${d.photos?.length > 1 ? `<ul class="shots">${d.photos.slice(1).map((id) => `<li>${shot(id)}<span>${PHOTOS[id].cap}</span></li>`).join('')}</ul>` : ''}</article>`).join('');
 let current = 0;
+// 網址和分頁標題跟著目前看的地方走，複製網址就能分享那一天
+const BASE_TITLE = document.title;
+function showUrl(hash, title = BASE_TITLE) {
+  if (location.hash !== hash) history.replaceState(history.state, '', hash || location.pathname + location.search);
+  document.title = title;
+}
+const dayUrl = (n) => showUrl(`#day-${n}`, `第 ${n} 天 ${DAYS[n - 1].title}｜${BASE_TITLE}`);
+const onDays = () => $('#days').classList.contains('active');
 // 天數列平常不動，只有選到邊緣時才移一點，讓前後一天也看得到
 function keepVisible(b) {
   const bar = $('#chips');
@@ -52,6 +60,7 @@ function keepVisible(b) {
 function markDay(n) {
   if (n === current) return;
   current = n;
+  if (onDays()) dayUrl(n);
   ready(n - 1);
   ready(n + 1);
   for (const b of $('#chips').children) {
@@ -73,6 +82,7 @@ function jump(n) {
   $(`#day-${n}`).scrollTop = 0;
   pager.scrollTo({ left: (n - 1) * pager.clientWidth, behavior: 'instant' });
   markDay(n);
+  if (onDays()) dayUrl(n);
 }
 // 手機點天數：照片好了就直接換，不做動畫
 async function switchTo(n) {
@@ -86,6 +96,7 @@ function goDay(n, behavior = glide()) {
   if (phone.matches) return jump(n);
   $(`#day-${n}`).scrollIntoView({ behavior });
   markDay(n);
+  dayUrl(n);
 }
 $('#chips').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) switchTo(+b.dataset.day); });
 pager.addEventListener('scroll', () => { if (phone.matches && pager.clientWidth) markDay(Math.round(pager.scrollLeft / pager.clientWidth) + 1); }, { passive: true });
@@ -187,6 +198,7 @@ function route(first) {
   const id = DAYS[day - 1] ? 'days' : views.find((v) => `#${v.id}` === location.hash)?.id || 'home';
   views.forEach((v) => v.classList.toggle('active', v.id === id));
   mark(id);
+  if (id !== 'days') showUrl(id === 'home' && !location.hash ? '' : `#${id}`);
   if (id === 'days') DAYS.forEach((_, i) => ready(i + 1));
   if (DAYS[day - 1]) goDay(day, first === true || phone.matches ? 'auto' : glide());
   else if (phone.matches && id === 'days') goDay(current, 'auto');
@@ -194,8 +206,21 @@ function route(first) {
 addEventListener('hashchange', route);
 phone.addEventListener('change', () => { drawHearts(false); route(true); });
 addEventListener('resize', () => { if (phone.matches && $('#days').classList.contains('active')) goDay(current, 'auto'); });
-const spy = new IntersectionObserver((es) => { if (!phone.matches) es.forEach((e) => e.isIntersecting && mark(e.target.id)); }, { rootMargin: '-45% 0px -54% 0px' });
+// 電腦版往下捲：畫面中間是哪一段、哪一天，網址就是哪個
+const middle = { rootMargin: '-45% 0px -54% 0px' };
+const spy = new IntersectionObserver((es) => es.forEach((e) => {
+  if (phone.matches || !e.isIntersecting) return;
+  mark(e.target.id);
+  if (e.target.id !== 'days') showUrl(e.target.id === 'home' ? '' : `#${e.target.id}`);
+}), middle);
 views.forEach((v) => spy.observe(v));
+const daySpy = new IntersectionObserver((es) => es.forEach((e) => {
+  if (phone.matches || !e.isIntersecting) return;
+  const n = +e.target.id.slice(4);
+  markDay(n);
+  dayUrl(n);
+}), middle);
+document.querySelectorAll('.day').forEach((d) => daySpy.observe(d));
 route(true);
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
