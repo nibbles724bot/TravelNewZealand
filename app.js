@@ -152,7 +152,45 @@ drawMap();
 /* 準備 */
 $('#todo').innerHTML = TODO.map(([id, name, note]) => `<li><label><input type="checkbox" value="${id}" ${done.has(id) ? 'checked' : ''}><span><b>${name}</b>${note ? `<small>${note}</small>` : ''}</span></label></li>`).join('');
 $('#todo').addEventListener('change', (e) => { done[e.target.checked ? 'add' : 'delete'](e.target.value); save('nz-todo', done); });
-$('#costs').innerHTML = COSTS.map(([name, price, note]) => `<div><dt>${name}${note ? `<small>${note}</small>` : ''}</dt><dd>${price}</dd></div>`).join('');
+
+/* 預算 */
+const flipped = load('nz-budget-flip'); // 只記和預設不一樣的勾選
+const PEOPLE = ['1', '2', '3', '4'];
+let people = +([...load('nz-people')].find((n) => PEOPLE.includes(n)) || 2);
+const PER = { person: '每人', room: '每間', car: '每台' };
+const counted = (b) => b.pick === undefined || b.pick !== flipped.has(b.id);
+const range = (cur, a, z) => `${cur}${a.toLocaleString('en-US')}${a === z ? '' : `–${z.toLocaleString('en-US')}`}`;
+const hundred = (n) => Math.round(n / 100) * 100;
+// 每一項先換成台幣、取到百位再加總，這樣明細和總額對得起來
+function cost(b) {
+  const n = { person: people, room: Math.ceil(people / 2), car: 1 }[b.per] * (b.cur === 'NZ$' ? RATE : 1);
+  return [hundred(b.min * n), hundred(b.max * n)];
+}
+function drawBudget() {
+  const sum = BUDGET.filter(counted).map(cost).reduce(([a, z], [x, y]) => [a + x, z + y], [0, 0]);
+  $('#total').innerHTML = `<p>${people === 1 ? '一個人' : `${people} 個人`}大約</p><b>${range('NT$', ...sum)}</b>${people > 1 ? `<p>平均每人 ${range('NT$', ...sum.map((n) => hundred(n / people)))}</p>` : ''}`;
+  for (const b of BUDGET) $(`#c-${b.id}`).textContent = range('NT$', ...cost(b));
+  for (const b of $('#people').children) b.setAttribute('aria-pressed', +b.value === people);
+}
+const costText = (b) => `<span><b>${b.name}</b><small>${PER[b.per]} ${range(b.cur, b.min, b.max)}${b.note ? `，${b.note}` : ''}</small></span><strong id="c-${b.id}"></strong>`;
+$('#people').innerHTML = PEOPLE.map((n) => `<button type="button" value="${n}" aria-label="${n} 個人">${n}</button>`).join('');
+$('#costs').innerHTML = BUDGET.filter((b) => b.pick === undefined).map((b) => `<li>${costText(b)}</li>`).join('');
+$('#extras').innerHTML = BUDGET.filter((b) => b.pick !== undefined).map((b) => `<li><label><input type="checkbox" value="${b.id}" ${counted(b) ? 'checked' : ''}>${costText(b)}</label></li>`).join('');
+$('#budget-note').textContent = `紐幣用 1 比 ${RATE} 換算。住宿兩人一間，車子大家共用一台。沒算保險、網路、市區交通、停車和購物。`;
+$('#people').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  people = +b.value;
+  save('nz-people', [b.value]);
+  drawBudget();
+});
+$('#extras').addEventListener('change', (e) => {
+  const { value: id, checked } = e.target;
+  flipped[checked === BUDGET.find((b) => b.id === id).pick ? 'delete' : 'add'](id);
+  save('nz-budget-flip', flipped);
+  drawBudget();
+});
+drawBudget();
 
 $('#credits').innerHTML = Object.values(PHOTOS).map((p) => `<li><a href="${p.page}" target="_blank" rel="noopener">${p.cap}</a>，${p.by}，${p.licurl ? `<a href="${p.licurl}" target="_blank" rel="noopener">${p.lic}</a>` : p.lic}</li>`).join('') + '<li>照片都來自 Wikimedia Commons，已縮小並轉檔。</li>';
 

@@ -42,9 +42,9 @@ const WISHES = [
   { id: 'glacier', photo: 'cook', name: '走庫克山的短步道', day: 6, cost: '免費' },
   { id: 'jet', photo: 'jet2', name: '坐 Shotover Jet 尖叫', day: 8, cost: 'NZ$199' },
   { id: 'rocks', photo: 'castle', name: '在城堡山的石頭間迷路', day: 4, cost: '免費' },
-  { id: 'skyline', photo: 'skyline', name: '搭 Skyline 纜車等日落', day: 6, cost: '票價待查' },
+  { id: 'skyline', photo: 'skyline', name: '搭 Skyline 纜車等日落', day: 6, cost: 'NZ$69' },
   { id: 'horse', photo: 'dart', name: '在 Glenorchy 騎馬', day: 8, cost: 'NZ$149–199' },
-  { id: 'waiheke', photo: 'waiheke', name: '搭渡輪去 Waiheke 島', day: 11, cost: '票價待查' },
+  { id: 'waiheke', photo: 'waiheke', name: '搭渡輪去 Waiheke 島', day: 11, cost: '來回 NZ$62' },
 ];
 
 // dx、dy 是地名相對圖釘的位置，a 是文字對齊
@@ -70,12 +70,24 @@ const TODO = [
   ['offline', '下載離線地圖', '山區常常沒有訊號'],
 ];
 
-const COSTS = [
-  ['住宿 10 晚，兩人一房', 'NZ$4,054–5,447', '奧克蘭三晚是估算'],
-  ['奧克蘭飛台北，每人', 'NT$15,328', '單程直飛'],
-  ['皇后鎮飛奧克蘭，每人', 'NT$5,933', '託運行李可能另計'],
-  ['米爾福德一日遊，每人', 'NT$4,085–5,333', '含巴士和遊船'],
-  ['Shotover Jet，每人', 'NZ$199', ''],
-  ['觀星團，每人', 'NZ$139–239', '不參加也能自己看'],
-  ['去程機票、租車、油錢、吃飯', '待查', '異地還車費也要問'],
+// 預算：cur 是幣別，min、max 是一份的價錢，per 是一份給誰用
+// person 每人一份，room 兩人一間，car 全部人共用一台
+// pick 是可以勾選的活動，值是預設要不要算進去
+const RATE = 17.8; // 1 紐幣換多少台幣，2026 年 12 月中的匯率
+const BUDGET = [
+  { id: 'fly-out', name: '台北飛基督城', cur: 'NT$', min: 12000, max: 24000, per: 'person', note: '單程估算，要轉機' },
+  { id: 'fly-in', name: '皇后鎮飛奧克蘭', cur: 'NT$', min: 5933, max: 5933, per: 'person', note: '託運行李可能另計' },
+  { id: 'fly-home', name: '奧克蘭飛台北', cur: 'NT$', min: 15328, max: 15328, per: 'person', note: '單程直飛' },
+  { id: 'stay', name: '住宿 10 晚', cur: 'NZ$', min: 4054, max: 5447, per: 'room', note: '奧克蘭三晚是估算' },
+  { id: 'car', name: '租車 7 天', cur: 'NZ$', min: 1085, max: 1742, per: 'car', note: '估算，高價含異地還車費 NZ$300' },
+  { id: 'fuel', name: '油錢', cur: 'NZ$', min: 180, max: 250, per: 'car', note: '估算，約 870 公里' },
+  { id: 'food', name: '吃飯 10 天', cur: 'NZ$', min: 500, max: 900, per: 'person', note: '估算，一天 NZ$50–90' },
+  { id: 'visa', name: 'NZeTA 和 IVL', cur: 'NZ$', min: 117, max: 123, per: 'person', note: '用 App 申請比較便宜' },
+  { id: 'milford', name: '米爾福德一日遊', cur: 'NT$', min: 4085, max: 5333, per: 'person', note: '含巴士和遊船', pick: true },
+  { id: 'jet', name: 'Shotover Jet', cur: 'NZ$', min: 199, max: 199, per: 'person', pick: true },
+  { id: 'skyline', name: 'Skyline 纜車', cur: 'NZ$', min: 69, max: 69, per: 'person', pick: true },
+  { id: 'waiheke', name: 'Waiheke 島渡輪來回', cur: 'NZ$', min: 62, max: 62, per: 'person', pick: true },
+  { id: 'tower', name: 'Sky Tower', cur: 'NZ$', min: 47, max: 47, per: 'person', pick: true },
+  { id: 'stars', name: '觀星團', cur: 'NZ$', min: 139, max: 239, per: 'person', note: '不參加也能自己看', pick: false },
+  { id: 'horse', name: 'Glenorchy 騎馬', cur: 'NZ$', min: 149, max: 199, per: 'person', pick: false },
 ];

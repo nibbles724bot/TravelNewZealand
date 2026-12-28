@@ -90,16 +90,26 @@ small,.small{font-size:.9rem;color:var(--soft);line-height:1.6}
 .step button{flex:1;min-height:48px;border:0;border-radius:99px;background:var(--moon);font-weight:700}
 .step button:disabled{opacity:.45;cursor:default}
 
-.prep{display:grid;grid-template-columns:1fr 1fr;gap:64px}
+.prep{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start}
 .todo,.costs{margin-top:12px}
 .todo label{display:flex;gap:14px;align-items:center;min-height:60px;padding:8px 0;border-bottom:2px dotted var(--line);cursor:pointer}
 .todo b{font-weight:700}
 .todo small,.costs small{display:block}
-.todo input{appearance:none;flex:none;margin:0;width:30px;height:30px;border-radius:50%;border:2.5px solid #b5a8e8;background:#fff;display:grid;place-items:center;cursor:pointer}
-.todo input:checked{background:#3f9468;border-color:#3f9468}
-.todo input:checked::after{content:"";width:12px;height:6px;border:solid #fff;border-width:0 0 3px 3px;transform:translateY(-2px) rotate(-45deg)}
-.costs div{display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:60px;padding:8px 0;border-bottom:2px dotted var(--line)}
-.costs dd{font-weight:700;white-space:nowrap}
+.todo input,.costs input{appearance:none;flex:none;margin:0;width:30px;height:30px;border-radius:50%;border:2.5px solid #b5a8e8;background:#fff;display:grid;place-items:center;cursor:pointer}
+.todo input:checked,.costs input:checked{background:#3f9468;border-color:#3f9468}
+.todo input:checked::after,.costs input:checked::after{content:"";width:12px;height:6px;border:solid #fff;border-width:0 0 3px 3px;transform:translateY(-2px) rotate(-45deg)}
+.costs li:not(:has(label)),.costs label{display:flex;gap:14px;align-items:center;min-height:60px;padding:8px 0;border-bottom:2px dotted var(--line)}
+.costs label{cursor:pointer}
+.costs span{flex:1;min-width:0}
+.costs b,.costs strong{font-weight:700}
+.costs strong{white-space:nowrap}
+.costs label:has(input:not(:checked)) strong{color:var(--soft);font-weight:400}
+.people{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:16px;font-weight:700}
+.people .seg button{min-width:44px;min-height:44px;padding:0 12px}
+.total{margin:16px 0 28px;padding:20px 24px;border-radius:28px;background:var(--moon)}
+.total b{display:block;font-weight:900;font-size:clamp(1.45rem,2.6vw,2rem);line-height:1.4}
+.costs+h3{margin-top:28px}
+#budget-note{margin-top:16px}
 
 details{padding-bottom:56px}
 summary{cursor:pointer;min-height:44px;display:list-item;line-height:44px}
